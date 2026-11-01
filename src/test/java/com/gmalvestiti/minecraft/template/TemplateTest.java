@@ -2,6 +2,7 @@ package com.gmalvestiti.minecraft.template;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
+import com.gmalvestiti.minecraft.template.config.TemplateConfig;
 import com.gmalvestiti.minecraft.template.injection.TemplateItem;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -11,7 +12,6 @@ import net.minecraft.world.item.Items;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import static com.gmalvestiti.minecraft.template.TemplateCommon.CONFIG;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -31,14 +31,14 @@ public class TemplateTest {
 
     @Test
     void testMixin() {
-        assertEquals(CONFIG.data().test1, ((TemplateItem) Items.DIAMOND).template$getValue());
+        assertEquals(TemplateConfig.HOLDER.data().test1, ((TemplateItem) Items.DIAMOND).template$getValue());
     }
 
     @Test
     void testConfig() {
         int newValue = 11;
 
-        CONFIG.update(config -> config.test1 = newValue);
+        TemplateConfig.HOLDER.update(config -> config.test1 = newValue);
         TemplateItem item = (TemplateItem) Items.DIAMOND;
         item.template$updateValue();
 

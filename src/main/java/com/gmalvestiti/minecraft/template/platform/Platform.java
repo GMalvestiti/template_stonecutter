@@ -10,13 +10,11 @@ import java.nio.file.Path;
 
 public final class Platform {
 
-    //? if fabric {
     public static Path getConfigDir() {
+        //? if fabric {
         return FabricLoader.getInstance().getConfigDir();
+        //?} elif neoforge {
+        /*return FMLPaths.CONFIGDIR.get();
+        *///?}
     }
-    //?} elif neoforge {
-    /*public static Path getConfigDir() {
-        return FMLPaths.CONFIGDIR.get();
-    }
-    *///?}
 }
