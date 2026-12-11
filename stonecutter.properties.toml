@@ -15,8 +15,8 @@ deps.mockito="5.23.0"
 mod.description="Template description"
 mod.author="GMalvestiti"
 mod.contact_homepage="https://modrinth.com/user/Riser876"
-mod.contact_sources="https://gitlab.com/GMalvestiti/template"
-mod.contact_issues="https://gitlab.com/GMalvestiti/template/-/work_items"
+mod.contact_sources="https://github.com/GMalvestiti/template_stonecutter"
+mod.contact_issues="https://github.com/GMalvestiti/template_stonecutter/issues"
 mod.license="MIT"
 
 dev.debug=false
