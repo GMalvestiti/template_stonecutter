@@ -4,6 +4,7 @@ mod.name="Template"
 mod.group="com.gmalvestiti.minecraft"
 mod.version="1.0.0"
 
+# https://fabricmc.net/develop/
 loomx.loom_version="1.19-SNAPSHOT"
 
 deps.fabric_loader="0.20.1"
@@ -14,8 +15,8 @@ deps.mockito="5.23.0"
 mod.description="Template description"
 mod.author="GMalvestiti"
 mod.contact_homepage="https://modrinth.com/user/Riser876"
-mod.contact_sources="https://github.com/GMalvestiti/template"
-mod.contact_issues="https://github.com/GMalvestiti/template/issues"
+mod.contact_sources="https://gitlab.com/GMalvestiti/template"
+mod.contact_issues="https://gitlab.com/GMalvestiti/template/-/work_items"
 mod.license="MIT"
 
 dev.debug=false
@@ -27,33 +28,47 @@ dev.datagen=false
 
 publish.type="stable"
 publish.modrinth_id="template"
-publish.modrinth_changelog="1.21"
 publish.curseforge_id="1234567"
 publish.curseforge_slug="template"
 publish.curseforge_client=true
 publish.curseforge_server=true
 publish.auto_release=false
-publish.dry_run=true
+publish.dry_run=false
 
 
 ["1.21"]
 
-deps.liteconfig="1.3.0-1.21"
+deps.liteconfig="1.4.0-1.21"
 publish.start="1.21"
-publish.end="1.21.11"
+publish.end="1.21.10"
 
 [fabric."1.21"]
-mod.mc_compat=">=1.21 <=1.21.11"
+mod.mc_compat=">=1.21 <=1.21.10"
 deps.fabric_api="0.102.0+1.21"
 
 [neoforge."1.21"]
-mod.mc_compat="[1.21, 1.21.11]"
+mod.mc_compat="[1.21, 1.21.10]"
 deps.neoforge_loader="21.0.167"
+
+
+["1.21.11"]
+
+deps.liteconfig="1.4.0-1.21.11"
+publish.start="1.21.11"
+publish.end="1.21.11"
+
+[fabric."1.21.11"]
+mod.mc_compat=">=1.21.11 <=1.21.11"
+deps.fabric_api="0.141.6+1.21.11"
+
+[neoforge."1.21.11"]
+mod.mc_compat="[1.21.11, 1.21.11]"
+deps.neoforge_loader="21.11.45"
 
 
 ["26.1"]
 
-deps.liteconfig="1.3.0-26.1"
+deps.liteconfig="1.4.0-26.1"
 publish.start="26.1"
 publish.end="latest"
 

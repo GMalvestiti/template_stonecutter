@@ -10,7 +10,7 @@ public class TemplateCommon {
     public static final Logger LOGGER = LoggerFactory.getLogger(TemplateCommon.MOD_ID);
 
     public static void init() {
-        if (TemplateConfig.HOLDER.data() != null) {
+        if (TemplateConfig.HANDLE.data() != null) {
             TemplateCommon.info("Mod loaded.");
         } else {
             TemplateCommon.info("Mod disabled.");

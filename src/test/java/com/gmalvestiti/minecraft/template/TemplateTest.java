@@ -31,14 +31,14 @@ public class TemplateTest {
 
     @Test
     void testMixin() {
-        assertEquals(TemplateConfig.HOLDER.data().test1, ((TemplateItem) Items.DIAMOND).template$getValue());
+        assertEquals(TemplateConfig.HANDLE.data().test1, ((TemplateItem) Items.DIAMOND).template$getValue());
     }
 
     @Test
     void testConfig() {
         int newValue = 11;
 
-        TemplateConfig.HOLDER.update(config -> config.test1 = newValue);
+        TemplateConfig.HANDLE.update(config -> config.test1 = newValue);
         TemplateItem item = (TemplateItem) Items.DIAMOND;
         item.template$updateValue();
 

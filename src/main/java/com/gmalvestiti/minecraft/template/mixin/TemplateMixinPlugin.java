@@ -6,7 +6,6 @@ import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 
 public class TemplateMixinPlugin implements IMixinConfigPlugin {
@@ -20,10 +19,7 @@ public class TemplateMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        if (Objects.nonNull(this.mixinPackage) && mixinClassName.startsWith(this.mixinPackage)) {
-            return TemplateConfig.HOLDER.data().enabled;
-        }
-        return true;
+        return !mixinClassName.startsWith(mixinPackage) || TemplateConfig.HANDLE.data().enabled;
     }
 
     @Override

@@ -1,12 +1,12 @@
 package com.gmalvestiti.minecraft.template.config;
 
-import com.gmalvestiti.minecraft.liteconfig.api.ConfigHolder;
+import com.gmalvestiti.minecraft.liteconfig.api.ConfigHandle;
 import com.gmalvestiti.minecraft.liteconfig.api.LiteConfig;
 import com.gmalvestiti.minecraft.liteconfig.api.RestartSyncPolicy;
 import com.gmalvestiti.minecraft.liteconfig.api.SyncMode;
 import com.gmalvestiti.minecraft.liteconfig.api.annotations.Config;
-import com.gmalvestiti.minecraft.liteconfig.api.annotations.Entry;
 import com.gmalvestiti.minecraft.liteconfig.api.annotations.Ignore;
+import com.gmalvestiti.minecraft.liteconfig.api.annotations.Property;
 import com.gmalvestiti.minecraft.template.TemplateCommon;
 import net.minecraft.resources.Identifier;
 
@@ -20,10 +20,10 @@ import java.util.Map;
         restartSyncPolicy = RestartSyncPolicy.DISCONNECT)
 public class TemplateConfig {
 
-    public static ConfigHolder<TemplateConfig> HOLDER;
+    public static ConfigHandle<TemplateConfig> HANDLE;
 
     static {
-        HOLDER = LiteConfig.holder(TemplateConfig.class, codecs -> codecs
+        HANDLE = LiteConfig.handle(TemplateConfig.class, codecs -> codecs
                     .registerCodec(Identifier.class, Identifier.CODEC)
                     .registerStreamCodec(Identifier.class, Identifier.STREAM_CODEC))
             .label(TemplateCommon.MOD_ID)
@@ -32,13 +32,13 @@ public class TemplateConfig {
 
     public boolean enabled = true;
 
-    @Entry(name = "test_one", comment = "Test comment")
+    @Property(name = "test_one", comment = "Test comment")
     public int test1 = 0;
 
     public List<String> testList = List.of("test1", "test2", "test3");
     public Map<String, Integer> testMap = Map.of("test1", 1, "test2", 2, "test3", 3);
 
-    @Entry(name = "test_inner", comment = "Test comment")
+    @Property(name = "test_inner", comment = "Test comment")
     public TestInner testInner = new TestInner();
 
     @Ignore
@@ -48,15 +48,15 @@ public class TemplateConfig {
         public double test3 = 11.1;
         public long test4 = 9L;
 
-        @Entry(name = "test_five", comment = "Test comment")
+        @Property(name = "test_five", comment = "Test comment")
         public int test5 = 10;
     }
 
-    @Entry(restart = true)
+    @Property(restart = true)
     public int test6 = 0;
 
     public Identifier testMinecraft = Identifier.parse("minecraft:stone");
 
-    @Entry(sync = SyncMode.DISABLED)
+    @Property(sync = SyncMode.DISABLED)
     public int test7 = 0;
 }

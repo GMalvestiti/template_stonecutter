@@ -1,6 +1,7 @@
 plugins {
     id("build.common")
     id("neoforge.mutex")
+    // https://plugins.gradle.org/plugin/net.neoforged.moddev
     id("net.neoforged.moddev") version "2.0.148"
 }
 

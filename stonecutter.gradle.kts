@@ -1,8 +1,11 @@
 import org.apache.tools.ant.taskdefs.condition.Os
+import org.jetbrains.gradle.ext.settings
+import org.jetbrains.gradle.ext.taskTriggers
 
 plugins {
     id("dev.kikugie.stonecutter")
     id("io.github.gradle-nexus.publish-plugin") version "2.0.0"
+    id("org.jetbrains.gradle.plugin.idea-ext") version "1.4.1"
 }
 
 stonecutter active "26.1-fabric"
@@ -43,6 +46,18 @@ stonecutter parameters {
 }
 
 tasks {
+    register<Copy>("installGitHooks") {
+        group = "help"
+        description = "Installs git hooks for the project"
+
+        from(file("scripts/pre-commit"))
+        into(file(".git/hooks"))
+
+        filePermissions {
+            unix("rwxr-xr-x")
+        }
+    }
+
     register("generateResources") {
         group = "custom"
         description = "Run datagen for all versions"
@@ -126,4 +141,8 @@ nexusPublishing {
             password.set(providers.gradleProperty("sonatypePassword").orNull)
         }
     }
+}
+
+idea.project.settings.taskTriggers {
+    afterSync(tasks.named("installGitHooks"))
 }

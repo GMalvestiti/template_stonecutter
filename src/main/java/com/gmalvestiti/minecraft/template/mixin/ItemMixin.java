@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.Unique;
 public class ItemMixin implements TemplateItem {
 
     @Unique
-    private static int templateValue = TemplateConfig.HOLDER.data().test1;
+    private static int templateValue = TemplateConfig.HANDLE.data().test1;
 
     @Override
     public int template$getValue() {
@@ -19,6 +19,6 @@ public class ItemMixin implements TemplateItem {
 
     @Override
     public void template$updateValue() {
-        templateValue = TemplateConfig.HOLDER.data().test1;
+        templateValue = TemplateConfig.HANDLE.data().test1;
     }
 }
