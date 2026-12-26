@@ -8,12 +8,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class PlatformTest {
 
     @Test
-    void testConstructor() {
-        assertDoesNotThrow(Platform::new);
+    void testIsClient() {
+        assertDoesNotThrow(Platform::isClient);
     }
 
     @Test
-    void testPlatform() {
+    void testConfigDir() {
         assertTrue(Platform.getConfigDir().toString().contains("config"));
     }
 }

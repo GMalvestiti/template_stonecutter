@@ -4,13 +4,13 @@ plugins {
 }
 
 // DO NOT set group = ...!
-version = "${property("mod.version")}-${sc.current.version}"
+version = "${sc.properties["mod.version"]}-${sc.current.version}"
 
-if (property("dev.snapshot").toString().toBoolean()) {
+if (sc.properties["dev.snapshot"].toBoolean()) {
     version = "$version-SNAPSHOT"
 }
 
-base.archivesName = "${property("mod.id")}-fabric"
+base.archivesName = "${sc.properties["mod.id"]}-fabric"
 
 sourceSets.main {
     resources.exclude("**/.cache")
@@ -61,8 +61,8 @@ loom {
 
     runConfigs["client"].apply {
         runDirectory = rootProject.file("runClient")
-        programArguments.add("--username=${project.property("dev.username")}")
-        programArguments.add("--uuid=${project.property("dev.uuid")}")
+        programArguments.add("--username=${sc.properties["dev.username"]}")
+        programArguments.add("--uuid=${sc.properties["dev.uuid"]}")
     }
 }
 
@@ -76,12 +76,12 @@ dependencies {
     minecraft("com.mojang:minecraft:${sc.current.version}")
     loomx.applyMojangMappings()
 
-    modImplementation("net.fabricmc:fabric-loader:${property("deps.fabric_loader")}")
-    modImplementation("net.fabricmc.fabric-api:fabric-api:${property("deps.fabric_api")}")
+    modImplementation("net.fabricmc:fabric-loader:${sc.properties["deps.fabric_loader"]}")
+    modImplementation("net.fabricmc.fabric-api:fabric-api:${sc.properties["deps.fabric_api"]}")
 
     modImplementation("com.gmalvestiti.minecraft:liteconfig-fabric:${property("deps.liteconfig")}")
 
-    testImplementation("net.fabricmc:fabric-loader-junit:${property("deps.fabric_loader")}")
+    testImplementation("net.fabricmc:fabric-loader-junit:${sc.properties["deps.fabric_loader"]}")
 }
 
 tasks {
@@ -91,11 +91,11 @@ tasks {
 
         dependsOn(build)
 
-        inputs.property("version", project.property("mod.version"))
+        inputs.property("version", sc.properties["mod.version"])
 
         from(distributionJar)
 
-        into(rootProject.layout.buildDirectory.file("libs/${project.property("mod.version")}"))
+        into(rootProject.layout.buildDirectory.file("libs/${sc.properties["mod.version"]}"))
     }
 
     if (sc.current.parsed < "26.1") {
@@ -157,7 +157,7 @@ afterEvaluate {
 
 publishMods {
     file.set(distributionJar)
-    displayName.set("${property("mod.name")} Fabric ${property("mod.version")} for ${property("publish.start")}")
+    displayName.set("${sc.properties["mod.name"]} Fabric ${sc.properties["mod.version"]} for ${sc.properties["publish.start"]}")
     modLoaders.add("fabric")
 
     modrinth {

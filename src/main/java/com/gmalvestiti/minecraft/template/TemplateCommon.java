@@ -4,7 +4,7 @@ import com.gmalvestiti.minecraft.template.config.TemplateConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class TemplateCommon {
+public final class TemplateCommon {
 
     public static final String MOD_ID = /*$ mod_id*/ "template";
     public static final Logger LOGGER = LoggerFactory.getLogger(TemplateCommon.MOD_ID);
@@ -21,7 +21,7 @@ public class TemplateCommon {
         TemplateCommon.LOGGER.info("[{}] {}", TemplateCommon.MOD_ID, message);
     }
 
-    public static void error(String message, Exception e) {
-        TemplateCommon.LOGGER.error("[{}] {}", TemplateCommon.MOD_ID, message, e);
+    public static void error(String message, Throwable failure) {
+        TemplateCommon.LOGGER.error("[{}] {}", TemplateCommon.MOD_ID, message, failure);
     }
 }

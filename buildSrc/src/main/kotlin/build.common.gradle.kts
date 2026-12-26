@@ -211,7 +211,7 @@ afterEvaluate {
 
                     scm {
                         url.set(prop("mod.contact_sources"))
-                        connection.set("scm:git:git://github.com/${prop("mod.author")}/${prop("mod.id")}.git")
+                        connection.set("scm:git:https://github.com/${prop("mod.author")}/${prop("mod.id")}.git")
                         developerConnection.set("scm:git:ssh://git@github.com/${prop("mod.author")}/${prop("mod.id")}.git")
                     }
 
@@ -223,18 +223,20 @@ afterEvaluate {
                         config.incoming.dependencies.filterIsInstance<ModuleDependency>()
                     }.map { "${it.group}:${it.name}" }.toSet()
 
-                    val runtimeDeps = configurations.findByName("runtimeClasspath")
-                        ?.incoming?.dependencies
-                        ?.filterIsInstance<ModuleDependency>()
-                        ?.filter { dep ->
+                    val runtimeDeps = sequenceOf("runtimeClasspath", "modImplementation", "modApi")
+                        .mapNotNull { configurations.findByName(it) }
+                        .flatMap { it.incoming.dependencies.filterIsInstance<ModuleDependency>() }
+                        .filter { dep ->
                             dep.group != null &&
                                 dep.version != null &&
                                 dep.group != "net.minecraft" &&
+                                dep.group != "net.neoforged" &&
                                 dep.name != "fabric-loader" &&
                                 "${dep.group}:${dep.name}" !in bundledCoords
                         }
-                        ?.map { Triple(it.group!!, it.name, it.version!!) }
-                        .orEmpty()
+                        .map { Triple(it.group!!, it.name, it.version!!) }
+                        .distinct()
+                        .toList()
 
                     withXml {
                         val dependenciesNode = asNode().appendNode("dependencies")

@@ -3,7 +3,6 @@ import org.jetbrains.gradle.ext.settings
 import org.jetbrains.gradle.ext.taskTriggers
 
 plugins {
-    id("dev.kikugie.stonecutter")
     id("io.github.gradle-nexus.publish-plugin") version "2.0.0"
     id("org.jetbrains.gradle.plugin.idea-ext") version "1.4.1"
 }
@@ -24,11 +23,11 @@ stonecutter parameters {
         match(loader, "fabric", "neoforge")
     }
 
-    swaps["mod_id"] = "\"${properties.get<String>("mod.id")}\";"
-    swaps["mod_version"] = "\"${properties.get<String>("mod.version")}\";"
-    swaps["minecraft"] = "\"${node.metadata.version}\";"
-    constants["debug"] = properties.get<String>("dev.debug").toBoolean()
-    constants["datagen"] = properties.get<String>("dev.datagen").toBoolean()
+    swaps["mod_id"] = "\"${properties["mod.id"]}\";"
+    swaps["mod_version"] = "\"${properties["mod.version"]}\";"
+    swaps["minecraft"] = "\"${current.version}\";"
+    constants["debug"] = properties["dev.debug"].toBoolean()
+    constants["datagen"] = properties["dev.datagen"].toBoolean()
 
     replacements {
         string(current.parsed >= "1.21.11") {
@@ -61,9 +60,11 @@ tasks {
     register("generateResources") {
         group = "custom"
         description = "Run datagen for all versions"
+
         dependsOn(stonecutter.tasks.named("runDatagen") {
             metadata.project.endsWith("fabric")
         })
+
         dependsOn(stonecutter.tasks.named("runData") {
             metadata.project.endsWith("neoforge")
         })
