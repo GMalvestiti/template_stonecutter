@@ -8,7 +8,7 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.concurrent.CompletableFuture;
 
-public class EntityTypeTagProviderFabric extends FabricTagsProvider./^? if <26.1 {^//^EntityTypeTagProvider^//^?} else {^/EntityTypeTagsProvider/^?}^/ {
+public class EntityTypeTagProviderFabric extends FabricTagsProvider.EntityTypeTagsProvider {
 
     public EntityTypeTagProviderFabric(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> completableFuture) {
         super(output, completableFuture);

@@ -20,11 +20,7 @@ public final class Platform {
             //? if fabric {
             return FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT;
             //?} elif neoforge {
-                /*//? if >=1.21.11 {
-                return FMLEnvironment.getDist() == Dist.CLIENT;
-                //?} else {
-                /^return FMLEnvironment.dist == Dist.CLIENT;
-                ^///?}
+            /*return FMLEnvironment.getDist() == Dist.CLIENT;
             *///?}
         } catch (IllegalStateException | NullPointerException unavailable) {
             return false;
