@@ -22,7 +22,7 @@ public final class Platform {
             //?} elif neoforge {
             /*return FMLEnvironment.getDist() == Dist.CLIENT;
             *///?}
-        } catch (IllegalStateException | NullPointerException unavailable) {
+        } catch (IllegalStateException | NullPointerException _) {
             return false;
         }
     }
