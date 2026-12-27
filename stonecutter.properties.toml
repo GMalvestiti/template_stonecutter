@@ -38,7 +38,7 @@ publish.dry_run=true
 
 ["26.1"]
 
-deps.liteconfig="1.4.0-26.1"
+deps.liteconfig="1.5.0-26.1"
 publish.start="26.1"
 publish.end="latest"
 
