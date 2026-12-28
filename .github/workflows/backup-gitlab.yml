@@ -1,0 +1,181 @@
+name: Backup to GitLab
+
+on:
+    push:
+        branches:
+            - "**"
+    pull_request_target:
+        types:
+            - opened
+            - synchronize
+            - reopened
+            - closed
+    workflow_dispatch:
+
+concurrency:
+    group: gitlab-backup-${{ github.repository }}
+    cancel-in-progress: false
+
+permissions:
+    contents: read
+
+jobs:
+    backup:
+        runs-on: ubuntu-latest
+        env:
+            GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+
+        steps:
+            -   name: Check out repository
+                uses: actions/checkout@v6
+                with:
+                    ref: ${{ github.event.pull_request.base.sha || github.sha }}
+                    fetch-depth: 0
+                    persist-credentials: false
+
+            -   name: Check out GitHub wiki
+                id: wiki_checkout
+                continue-on-error: true
+                uses: actions/checkout@v6
+                with:
+                    repository: ${{ github.repository }}.wiki
+                    path: temp-wiki
+                    fetch-depth: 0
+                    persist-credentials: false
+
+            -   name: Create or find GitLab project
+                id: project
+                shell: bash
+                run: |
+                    set -euo pipefail
+                    
+                    if [[ -z "$GITLAB_TOKEN" ]]; then
+                        echo "::error::Set the GITLAB_TOKEN Actions secret."
+                        exit 1
+                    fi
+                    
+                    api="https://gitlab.com/api/v4"
+                    project_name="${GITHUB_REPOSITORY##*/}"
+                    response_file="$(mktemp)"
+                    trap 'rm -f "$response_file"' EXIT
+
+                    status="$(curl --silent --show-error \
+                        --output "$response_file" --write-out '%{http_code}' \
+                        --header "PRIVATE-TOKEN: $GITLAB_TOKEN" "$api/user")"
+                    if [[ ! "$status" =~ ^2 ]]; then
+                        echo "::error::Could not identify the GitLab token's user ($status). Ensure GITLAB_TOKEN is a valid, unexpired GitLab access token with the api scope and permission to create projects:"
+                        cat "$response_file" >&2
+                        exit 1
+                    fi
+                    namespace="$(jq -er '.username' "$response_file")"
+
+                    full_path="$namespace/$project_name"
+                    if [[ ! "$full_path" =~ ^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$ ]]; then
+                        echo "::error::GitLab project path contains unsupported characters: $full_path"
+                        exit 1
+                    fi
+                    encoded_path="$(jq -rn --arg value "$full_path" '$value | @uri')"
+                    
+                    status="$(curl --silent --show-error \
+                        --output "$response_file" --write-out '%{http_code}' \
+                        --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
+                        "$api/projects/$encoded_path")"
+                    
+                    case "$status" in
+                        200)
+                            echo "Using existing GitLab project: $full_path"
+                            ;;
+                        404)
+                            status="$(curl --silent --show-error \
+                                --output "$response_file" --write-out '%{http_code}' \
+                                --request POST \
+                                --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
+                                --data-urlencode "name=$project_name" \
+                                --data-urlencode "path=$project_name" \
+                                --data-urlencode "visibility=private" \
+                                "$api/projects")"
+                            if [[ ! "$status" =~ ^2 ]]; then
+                                echo "::error::Could not create GitLab project ($status):"
+                                cat "$response_file" >&2
+                                exit 1
+                            fi
+                            echo "Created GitLab project: $full_path"
+                            ;;
+                        *)
+                            echo "::error::Could not look up GitLab project ($status):"
+                            cat "$response_file" >&2
+                            exit 1
+                            ;;
+                    esac
+                    
+                    echo "path=$full_path" >> "$GITHUB_OUTPUT"
+
+            -   name: Push branches to GitLab
+                shell: bash
+                env:
+                    GITLAB_PROJECT_PATH: ${{ steps.project.outputs.path }}
+                    GITHUB_WIKI_AVAILABLE: ${{ steps.wiki_checkout.outcome == 'success' }}
+                    ACTOR: ${{ github.actor }}
+                    ACTOR_ID: ${{ github.actor_id }}
+                run: |
+                    set -euo pipefail
+                    
+                    auth="$(printf 'oauth2:%s' "$GITLAB_TOKEN" | base64 --wrap=0)"
+                    echo "::add-mask::$auth"
+                    export GIT_CONFIG_COUNT=1
+                    export GIT_CONFIG_KEY_0="http.https://gitlab.com/.extraheader"
+                    export GIT_CONFIG_VALUE_0="AUTHORIZATION: Basic $auth"
+                    unset GITLAB_TOKEN
+                    
+                    wiki_workspace="$(mktemp -d)"
+                    trap 'rm -rf "$wiki_workspace"' EXIT
+                    wiki_dir="$wiki_workspace/wiki"
+                    mkdir -p "$wiki_dir"
+                    has_wiki_content=false
+
+                    if [[ -d wiki ]]; then
+                        cp -a wiki/. "$wiki_dir/"
+                        has_wiki_content=true
+                    fi
+
+                    if [[ "$GITHUB_WIKI_AVAILABLE" == "true" ]]; then
+                        tar -C temp-wiki --exclude=.git -cf - . | tar -C "$wiki_dir" -xf -
+                        cp -a temp-wiki/.git "$wiki_dir/.git"
+                        has_wiki_content=true
+                    fi
+
+                    if [[ "$has_wiki_content" == true ]]; then
+                        if [[ ! -d "$wiki_dir/.git" ]]; then
+                            git -C "$wiki_dir" init --initial-branch=main
+                        fi
+                        git -C "$wiki_dir" config user.name "$ACTOR"
+                        git -C "$wiki_dir" config user.email "${ACTOR_ID}+${ACTOR}@users.noreply.github.com"
+                        git -C "$wiki_dir" add --all
+                        if ! git -C "$wiki_dir" diff --cached --quiet; then
+                            git -C "$wiki_dir" commit -m "[auto] sync wiki from GitHub"
+                        fi
+                        git -C "$wiki_dir" remote add gitlab-wiki \
+                            "https://gitlab.com/$GITLAB_PROJECT_PATH.wiki.git"
+                        git -C "$wiki_dir" push --force gitlab-wiki HEAD:refs/heads/main
+                    fi
+
+                    git remote add gitlab "https://gitlab.com/$GITLAB_PROJECT_PATH.git"
+                    git fetch --no-tags origin '+refs/heads/*:refs/remotes/origin/*'
+                    git fetch --no-tags origin '+refs/tags/*:refs/tags/*'
+                    git push --force --prune gitlab '+refs/remotes/origin/*:refs/heads/*'
+                    git push --force --prune gitlab '+refs/tags/*:refs/tags/*'
+                    
+                    if [[ "$GITHUB_EVENT_NAME" == "push" ]] && jq -e '.deleted == true' "$GITHUB_EVENT_PATH" >/dev/null; then
+                        remote_branch="$(git ls-remote --heads gitlab "refs/heads/$GITHUB_REF_NAME")"
+                        if [[ -n "$remote_branch" ]]; then
+                            git push gitlab --delete "$GITHUB_REF_NAME"
+                        fi
+                    fi
+                    
+                    if [[ "$GITHUB_EVENT_NAME" == "pull_request_target" ]]; then
+                        pr_number="$(jq -er '.number' "$GITHUB_EVENT_PATH")"
+                        git fetch --no-tags origin \
+                            "+refs/pull/$pr_number/head:refs/remotes/origin/pr-head/$pr_number"
+                        git push --force gitlab \
+                            "refs/remotes/origin/pr-head/$pr_number:refs/heads/backup/pr-$pr_number"
+                    fi
